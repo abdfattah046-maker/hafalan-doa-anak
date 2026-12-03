@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hafalan Doa Harian & Setor Hafalan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Amiri untuk teks Arab -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .font-arab {
+            font-family: 'Amiri', serif;
+            line-height: 2.2;
+        }
+        /* Animasi gelombang rekaman */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(1.4); opacity: 0; }
+        }
+        .recording-pulse::before {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 9999px;
+            background-color: #ef4444;
+            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body class="bg-emerald-50/60 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-emerald-700 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-600 p-2 rounded-xl border border-emerald-500">
+                    <i data-lucide="book-open-check" class="w-6 h-6 text-emerald-100"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight">Hafalan Doa Harian</h1>
+                    <p class="text-xs text-emerald-200">Dengarkan, Hafalkan & Setor Suara</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 bg-emerald-800/70 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium">
+                <i data-lucide="award" class="w-4 h-4 text-amber-300"></i>
+                <span id="progress-badge">0 / 16 Hafal</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Bar Manajemen Profil Anak (Pilih, Tambah Nama & Usia Anak) -->
+    <div class="bg-emerald-100/90 border-b border-emerald-200">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex flex-col gap-3">
+            <!-- Baris Pilih Anak & Tombol Tambah -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2 text-emerald-950 flex-1 min-w-[220px]">
+                    <div class="bg-emerald-600 text-white p-2 rounded-xl shadow-sm">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                    </div>
+                    <div class="flex-1 max-w-xs">
+                        <label for="child-select" class="block text-[11px] font-semibold uppercase tracking-wider text-emerald-800">Profil Anak Aktif</label>
+                        <select id="child-select" onchange="switchActiveChild()" class="w-full text-sm font-bold text-slate-800 bg-white border border-emerald-300 rounded-xl px-3 py-1.5 mt-0.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm">
+                            <!-- Opsi anak di-render via JS -->
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleAddChildForm()" id="btn-show-add-child" class="flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm transition">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>Tambah Anak</span>
+                    </button>
+                    <button onclick="deleteActiveChild()" id="btn-delete-child" class="hidden p-2 text-rose-600 hover:bg-rose-100 rounded-xl border border-rose-200 bg-white transition" title="Hapus Profil Anak Ini">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Form Input Tambah Anak (Nama & Usia) -->
+            <div id="add-child-form" class="hidden bg-white p-3.5 rounded-2xl border border-emerald-200 shadow-sm space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i> Tambah Data Anak Baru
+                    </span>
+                    <button onclick="toggleAddChildForm()" class="text-slate-400 hover:text-slate-600">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                    <div class="sm:col-span-6">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Nama Anak / Santri</label>
+                        <input type="text" id="new-child-name" placeholder="Contoh: Ahmad / Aisyah" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Usia (Tahun)</label>
+                        <input type="number" id="new-child-age" min="1" max="17" placeholder="Contoh: 6" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="sm:col-span-3 flex items-end">
+                        <button onclick="addNewChild()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold py-2 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="check" class="w-4 h-4"></i> Simpan
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-12 gap-6">
+        
+        <!-- Sidebar Daftar Doa (Kiri) -->
+        <aside class="md:col-span-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between mb-1">
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500">Daftar Doa Pilihan</h2>
+                <span class="text-xs text-slate-400">Pilih doa</span>
+            </div>
+            <div id="doa-list" class="flex flex-col gap-2.5 max-h-[35vh] md:max-h-[72vh] overflow-y-auto pr-1">
+                <!-- Daftar doa akan di-render lewat JS -->
+            </div>
+        </aside>
+
+        <!-- Area Utama Detail & Setor Hafalan (Kanan) -->
+        <section class="md:col-span-7 flex flex-col gap-5">
+            
+            <!-- Kartu Teks Doa -->
+            <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 sm:p-6 transition-all">
+                <div class="flex flex-wrap items-start justify-between gap-2 pb-4 border-b border-slate-100">
+                    <div>
+                        <span id="doa-category" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 mb-1.5">
+                            Kategori
+                        </span>
+                        <h2 id="doa-title" class="text-xl sm:text-2xl font-bold text-slate-900">Judul Doa</h2>
+                    </div>
+                    
+                    <!-- Tombol Mode Uji Hafalan (Blur Teks) -->
+                    <button id="toggle-hide-btn" onclick="toggleHideText()" class="flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                        <i data-lucide="eye-off" id="hide-icon" class="w-4 h-4"></i>
+                        <span id="hide-label">Mode Uji Hafalan</span>
+                    </button>
+                </div>
+
+                <!-- Konten Arab, Latin, Arti -->
+                <div id="doa-content-area" class="py-5 space-y-4 transition-all duration-300">
+                    <!-- Bacaan Basmalah di Awal Setiap Doa -->
+                    <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-3 text-center">
+                        <p dir="rtl" class="font-arab text-xl sm:text-2xl text-emerald-900">
+                            بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
+                        </p>
+                        <p class="text-xs font-medium text-emerald-700 italic mt-0.5">
+                            Bismillaahir rahmaanir rahiim
+                        </p>
+                    </div>
+
+                    <p id="doa-arabic" dir="rtl" class="font-arab text-2xl sm:text-3xl text-right text-slate-900 leading-loose">
+                        <!-- Teks Arab -->
+                    </p>
+                    <div class="space-y-2 pt-2">
+                        <p id="doa-latin" class="text-sm sm:text-base font-medium text-emerald-700 italic">
+                            <!-- Teks Latin -->
+                        </p>
+                        <p id="doa-meaning" class="text-sm text-slate-600 leading-relaxed">
+                            <!-- Arti Doa -->
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Tombol Dengarkan Suara Contoh (TTS) -->
+                <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <button id="play-tts-btn" onclick="playDoaAudio()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold px-5 py-3 rounded-xl shadow-sm transition">
+                        <i data-lucide="volume-2" id="tts-icon" class="w-5 h-5"></i>
+                        <span id="tts-btn-text">Dengarkan Suara Doa</span>
+                    </button>
+
+                    <button id="mark-memorized-btn" onclick="toggleMemorizedStatus()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 rounded-xl border font-medium text-sm transition">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                        <span id="memorized-btn-text">Tandai Hafal</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kartu Rekam & Setor Hafalan -->
+            <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="mic" class="w-5 h-5 text-rose-500"></i>
+                            Rekam & Setor Hafalan
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Penyetor aktif: <span id="active-child-label" class="font-semibold text-emerald-700">Ananda</span></p>
+                    </div>
+                    <div id="recording-timer" class="hidden font-mono text-sm font-bold text-rose-600 bg-rose-50 px-3 py-1 rounded-lg border border-rose-200">
+                        00:00
+                    </div>
+                </div>
+
+                <!-- Kontrol Perekaman -->
+                <div class="flex flex-col items-center justify-center py-5 bg-slate-50 rounded-xl border border-dashed border-slate-200 my-3">
+                    <div class="relative z-10">
+                        <button id="record-btn" onclick="toggleRecording()" class="w-16 h-16 rounded-full bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center shadow-lg transition transform active:scale-95 focus:outline-none">
+                            <i data-lucide="mic" id="record-icon" class="w-7 h-7"></i>
+                        </button>
+                    </div>
+                    <p id="record-status-text" class="text-sm font-medium text-slate-600 mt-3">
+                        Ketuk tombol merah untuk mulai merekam
+                    </p>
+                </div>
+
+                <!-- Pratinjau Hasil Rekaman Sebelum Disetor -->
+                <div id="preview-recording-box" class="hidden bg-amber-50/80 border border-amber-200 rounded-xl p-4 mt-3 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-amber-800 uppercase tracking-wider">Hasil Rekaman Baru</span>
+                        <button onclick="discardPreview()" class="text-xs text-slate-500 hover:text-rose-600 flex items-center gap-1">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus
+                        </button>
+                    </div>
+                    <audio id="preview-audio" controls class="w-full h-10 rounded-lg"></audio>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="student-note" placeholder="Catatan tambahan (opsional)..." class="flex-1 text-sm px-3 py-2 rounded-lg border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button onclick="submitSetoran()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg flex items-center justify-center gap-1.5 shadow-sm transition">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            Stor Hafalan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Daftar Riwayat Setoran untuk Doa Ini -->
+                <div class="mt-5 pt-4 border-t border-slate-100">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3 flex items-center justify-between">
+                        <span>Riwayat Setoran Doa Ini</span>
+                        <span id="setoran-count" class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
+                    </h4>
+                    <div id="setoran-list" class="space-y-2.5">
+                        <!-- List setoran akan dirender di sini -->
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Toast Notification Container (Pengganti alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // ==========================================
+        // 1. DATA DOA HARIAN (16 DOA DIAWALI BASMALAH)
+        // ==========================================
+        const DOA_DATA = [
+            {
+                id: 'doa-tidur',
+                title: 'Doa Sebelum Tidur',
+                category: 'Aktivitas Harian',
+                arabic: 'بِسْمِكَ اللّٰهُمَّ اَحْيَا وَاَمُوْتُ',
+                latin: 'Bismillaahir rahmaanir rahiim. Bismikallaahumma ahyaa wa amuut.',
+                meaning: 'Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Dengan menyebut nama-Mu ya Allah, aku hidup dan aku mati.',
+                ttsPrompt: 'Bacakan dengan tartil, jelas, dan lembut doa berikut diawali basmalah: Bismillaahir rahmaanir rahiim. Bismikallaahumma ahyaa wa amuut.'
+            },
+            {
+                id: 'doa-bangun',
+                title: 'Doa Bangun Tidur',
+                category: 'Aktivitas Harian',
+                arabic: 'اَلْحَمْدُ لِلّٰهِ الَّذِيْ اَحْيَانَا بَعْدَ مَا اَمَاتَنَا وَاِلَيْهِ النُّشُوْرُ',
+                latin: 'Bismillaahir rahmaanir rahiim. Alhamdulillaahil ladzii ahyaanaa ba’da maa amaatanaa wa ilaihin nusyuur.',
+                meaning: 'Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Segala puji bagi Allah yang telah menghidupkan kami sesudah kami mati (membangunkan dari tidur) dan hanya kepada-Nya kami dikembalikan.',
+                ttsPrompt: 'Bacakan dengan tartil, jelas, dan lembut doa berikut diawali basmalah: Bismillaahir rahmaanir rahiim. Alhamdulillaahil ladzii ahyaanaa ba’da maa amaatanaa wa ilaihin nusyuur.'
+            },
+            {
+                id: 'doa-makan',
+                title: 'Doa Sebelum Makan',
+                category: 'Makan & Minum',
+                arabic: 'اَللّٰهُمَّ بَارِكْ لَنَا فِيْمَا رَزَقْتَنَا وَقِنَا عَذَابَ النَّارِ',
+                latin: 'Bismillaahir rahmaanir rahiim. Allaahumma baarik lanaa fiimaa razaqtanaa wa qinaa ‘adzaaban naar.',
+                meaning: 'Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Ya Allah, berkahilah kami dalam rezeki yang telah Engkau berikan kepada kami dan peliharalah kami dari siksa api neraka.',
+                ttsPrompt: 'Bacakan dengan tartil, jelas, dan lembut doa berikut diawali basmalah: Bismillaahir rahmaanir rahiim. Allaahumma baarik lanaa fiimaa razaqtanaa wa qinaa ‘adzaaban naar.'
+            },
+            {
+                id: 'doa-sesudah-makan',
+                title: 'Doa Sesudah Makan',
+                category: 'Makan & Minum',
+                arabic: 'اَلْحَمْدُ لِلّٰهِ الَّذِيْ اَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِيْنَ',
+                latin: 'Bismillaahir rahmaanir rahiim. Alhamdulillaahil ladzii ath’amanaa wa saqaanaa wa ja’alanaa muslimiin.',
+                meaning: 'Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Segala puji bagi Allah yang telah memberi kami makan dan minum serta menjadikan kami termasuk golongan orang-orang muslim.',
+                ttsPrompt: 'Bacakan dengan tartil, jelas, dan lembut doa berikut diawali basmalah: Bismillaahir rahmaanir rahiim. Alhamdulillaahil ladzii ath’amanaa wa saqaanaa wa ja’alanaa muslimiin.'
+            },
+            {
+                id: 'doa-ortu',
+                title: 'Doa Untuk Kedua Orang Tua',
+                category: 'Keluarga',
+                arabic: 'رَبِّ اغْفِرْ لِيْ وَلِوَالِدَيَّ وَارْحَمْهُمَا كَمَا رَبَّيَانِيْ صَغِيْرًا',
+                latin: 'Bismillaahir rahmaanir rahiim. Rabbighfir lii wa liwaalidayya warhamhumaa kamaa rabbayaanii shaghiiraa.',
+                meaning: 'Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Ya Tuhanku, ampunilah dosaku dan dosa kedua orang tuaku, sayangilah mereka sebagaimana mereka menyayangiku di waktu kecil.',
+                ttsPrompt: 'Bacakan dengan tartil, jelas, dan penuh penghayatan doa berikut diawali basmalah: Bismillaahir rahmaanir rahiim. Rabbighfir lii wa liwaalidayya warhamhumaa kamaa rabbayaanii shaghiiraa.'
+            },
+            {
+                id: 'doa-keluar-rumah',
+                title: 'Doa Keluar Rumah',
+                category: 'Rumah & Perjalanan',
+                arabic: 'بِسْمِ اللّٰهِ تَوَكَّلْتُ عَلَى اللّٰهِ، لَا حَوْلَ وَلَا قُوَّةَ اِلَّا بِاللّٰهِ',
+                latin: 'Bismillaahir rahmaanir rahiim. Bismillaahi tawakkaltu ‘alallaahi, laa haula wa laa quwwata illaa billaah.',
+                meaning: 'Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Dengan menyebut nama Allah, aku bertawakal kepada Allah. Tiada daya dan kekuatan melainkan dengan pertolongan Allah.',
+                ttsPrompt: 'Bacakan dengan tartil, jelas, dan lembut doa berikut diawali basmalah: Bismillaahir rahmaanir rahiim. Bismillaahi tawakkaltu ‘alallaahi, laa haula wa laa quwwata illaa billaah.'
+            },
+            {
+                id: 'doa-masuk-rumah',
+                title: 'Doa Masuk Rumah',
+                category: 'Rumah & Perjalanan',
+                arabic: 'اَللّٰهُمَّ اِنِّيْ اَسْأَلُكَ خَيْرَ الْمَوْلِجِ وَخَيْرَ الْمَخْرَجِ بِسْمِ اللّٰهِ وَلَجْنَا وَبِسْمِ اللّٰهِ خَرَجْنَا وَعَلَى اللّٰهِ رَبِّنَا تَوَكَّلْنَا',
+                latin: 'Bismillaahir rahmaanir rahiim. Allaahumma innii as-aluka khairal mauliji wa khairal makhraji bismillaahi walajnaa wa bismillaahi kharajnaa wa ‘alallaahi rabbinaa tawakkalnaa.',
+                meaning: 'Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Ya Allah, sesungguhnya aku memohon kepada-Mu kebaikan tempat masuk dan kebaikan tempat keluar. Dengan nama Allah kami masuk, dengan nama Allah kami keluar, dan kepada Allah Tuhan kami, kami bertawakal.',
+                ttsPrompt: 'Bacakan dengan tartil dan jelas doa masuk rumah diawali basmalah: Bismillaahir rahmaanir rahiim. Allaahumma innii as-aluka khairal mauliji wa khairal makhraji bismillaahi walajnaa wa bismillaahi kharajnaa wa ‘alallaahi rabbinaa tawakkalnaa.'
+            },
+            {
+                id: 'doa-selamat-dunia-akhirat',
+                title: 'Doa Keselamatan Dunia Akhirat',
+                category: 'Doa Pilihan',
+                arabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
+                latin: 'Bismillaahir rahmaanir rahiim. Rabbanaa aatinaa fid dunyaa hasanah, wa fil aakhirati hasanah, wa qinaa ‘adzaaban naar.',
+                meaning: 'Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan lindungilah kami dari siksa api neraka.',
+                ttsPrompt: 'Bacakan dengan tartil dan penuh kekhusyukan doa keselamatan dunia akhirat diawali basmalah: Bismillaahir rahmaanir rahiim. Rabbanaa aatinaa fid dunyaa hasanah, wa fil aakhirati hasanah, wa qinaa ‘adzaaban naar.'
+            },
+            {
+                id: 'doa-masuk-masjid',
+                title: 'Doa Masuk Masjid',
+                category: 'Ibadah & Masjid',
+                arabic: 'اَللّٰهُمَّ افْتَحْ لِيْ اَبْوَابَ رَحْمَتِكَ',
+                latin: 'Bismillaahir rahmaanir rahiim. Allaahummaf-tah lii abwaaba rahmatik.',
+                meaning: 'Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Ya Allah, bukakanlah bagiku pintu-pintu rahmat-Mu.',
+                ttsPrompt: 'Bacakan dengan tartil dan lembut doa masuk masjid diawali basmalah: Bismillaahir rahmaanir rahiim. Allaahummaf-tah lii abwaaba rahmatik.'
+            },
+            {
+                id: 'doa-keluar-masjid',
+                title: 'Doa Keluar Masjid',
+                category: 'Ibadah & Masjid',
+                arabic: 'اَللّٰهُمَّ اِنِّيْ اَسْأَلُكَ مِنْ فَضْلِكَ',
+                latin: 'Bismillaahir rahmaanir rahiim. Allaahumma innii as-aluka min fadhlik.',
+                meaning: 'Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Ya Allah, sesungguhnya aku memohon kepada-Mu sebagian dari karunia-Mu.',
+                ttsPrompt: 'Bacakan dengan tartil dan lembut doa keluar masjid diawali basmalah: Bismillaahir rahmaanir rahiim. Allaahumma innii as-aluka min fadhlik.'
+            },
+            {
+                id: 'doa-masuk-wc',
+                title: 'Doa Masuk WC / Kamar Mandi',
+                category: 'Kebersihan',
+                arabic: 'اَللّٰهُمَّ اِنِّيْ اَعُوْذُبِكَ مِنَ الْخُبُثِ وَالْخَبَآئِثِ',
+                latin: 'Bismillaahir rahmaanir rahiim. Allaahumma innii a’uudzu bika minal khubutsi wal khabaa-its.',
+                meaning: 'Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Ya Allah, sesungguhnya aku berlindung kepada-Mu dari godaan setan laki-laki dan setan perempuan.',
+                ttsPrompt: 'Bacakan dengan tartil dan jelas doa masuk kamar mandi diawali basmalah: Bismillaahir rahmaanir rahiim. Allaahumma innii a’uudzu bika minal khubutsi wal khabaa-its.'
+            },
+            {
+                id: 'doa-keluar-wc',
+                title: 'Doa Keluar WC / Kamar Mandi',
+                category: 'Kebersihan',
+                arabic: 'غُفْرَانَكَ الْحَمْدُ لِلّٰهِ الَّذِيْ اَذْهَبَ عَنِّى الْاَذٰى وَعَافَانِيْ',
+                latin: 'Bismillaahir rahmaanir rahiim. Ghufraanakal hamdu lillaahil ladzii adzhaba ‘annil adzaa wa ‘aafaanii.',
+                meaning: 'Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Ku memohon ampunan-Mu. Segala puji bagi Allah yang telah menghilangkan kotoran (penyakit) dariku dan menyehatkanku.',
+                ttsPrompt: 'Bacakan dengan tartil dan jelas doa keluar kamar mandi diawali basmalah: Bismillaahir rahmaanir rahiim. Ghufraanakal hamdu lillaahil ladzii adzhaba ‘annil adzaa wa ‘aafaanii.'
+            },
+            {
+                id: 'doa-syukur-nikmat',
+                title: 'Doa Mensyukuri Nikmat',
+                category: 'Doa Pilihan',
+                arabic: 'رَبِّ اَوْزِعْنِيْ اَنْ اَشْكُرَ نِعْمَتَكَ الَّتِيْ اَنْعَمْتَ عَلَيَّ وَعَلٰى وَالِدَيَّ وَاَنْ اَعْمَلَ صَالِحًا تَرْضٰهُ وَاَدْخِلْنِيْ بِرَحْمَتِكَ فِيْ عِبَادِكَ الصّٰلِحِيْنَ',
+                latin: 'Bismillaahir rahmaanir rahiim. Rabbi auzi’nii an asykura ni’matakal latii an’amta ‘alayya wa ‘alaa waalidayya wa an a’mala shaalihan tardhaahu wa adkhilnii birahmatika fii ‘ibaadikash shaalihiin.',
+                meaning: 'Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Ya Tuhanku, berilah aku ilham untuk tetap mensyukuri nikmat-Mu yang telah Engkau anugerahkan kepadaku dan kepada kedua orang tuaku, serta untuk mengerjakan amal saleh yang Engkau ridhai; dan masukkanlah aku dengan rahmat-Mu ke dalam golongan hamba-hamba-Mu yang saleh.',
+                ttsPrompt: 'Bacakan dengan tartil dan penuh penghayatan doa mensyukuri nikmat diawali basmalah: Bismillaahir rahmaanir rahiim. Rabbi auzi’nii an asykura ni’matakal latii an’amta ‘alayya wa ‘alaa waalidayya wa an a’mala shaalihan tardhaahu wa adkhilnii birahmatika fii ‘ibaadikash shaalihiin.'
+            },
+            {
+                id: 'doa-setelah-azan',
+                title: 'Doa Setelah Azan',
+                category: 'Ibadah & Masjid',
+                arabic: 'اَللّٰهُمَّ رَبَّ هٰذِهِ الدَّعْوَةِ التَّآمَّةِ وَالصَّلَاةِ الْقَآئِمَةِ آتِ مُحَمَّدَانِ الْوَسِيْلَةَ وَالْفَضِيْلَةَ وَابْعَثْهُ مَقَامًا مَحْمُوْدَانِ الَّذِيْ وَعَدْتَهُ',
+                latin: 'Bismillaahir rahmaanir rahiim. Allaahumma rabba haadzihid da’watit taammah, wash-shalaatil qaa-imah, aati Muhammadanil wasiilata wal fadhiilah, wab’atshu maqaamam mahmuudanil ladzii wa’adtah.',
+                meaning: 'Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Ya Allah, Tuhan pemilik panggilan yang sempurna (azan) ini dan shalat yang akan didirikan. Berilah Nabi Muhammad wasilah dan keutamaan, serta bangkitkanlah beliau di tempat yang terpuji yang telah Engkau janjikan kepadanya.',
+                ttsPrompt: 'Bacakan dengan tartil dan jelas doa setelah azan diawali basmalah: Bismillaahir rahmaanir rahiim. Allaahumma rabba haadzihid da’watit taammah, wash-shalaatil qaa-imah, aati Muhammadanil wasiilata wal fadhiilah, wab’atshu maqaamam mahmuudanil ladzii wa’adtah.'
+            },
+            {
+                id: 'doa-sebelum-belajar',
+                title: 'Doa Sebelum Belajar',
+                category: 'Belajar & Ilmu',
+                arabic: 'رَضِيْتُ بِاللّٰهِ رَبًّا وَبِالْاِسْلَامِ دِيْنًا وَبِمُحَمَّدٍ نَبِيًّا وَرَسُوْلًا رَبِّ زِدْنِيْ عِلْمًا وَارْزُقْنِيْ فَهْمًا',
+                latin: 'Bismillaahir rahmaanir rahiim. Radhiitu billaahi rabbaa, wa bil islaami diinaa, wa bi Muhammadin nabiyyaw wa rasuulaa. Rabbi zidnii ‘ilmaa, warzuqnii fahmaa.',
+                meaning: 'Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Aku ridha Allah sebagai Tuhanku, Islam sebagai agamaku, dan Nabi Muhammad sebagai nabi dan rasul. Ya Tuhanku, tambahkanlah kepadaku ilmu dan berilah aku karunia untuk dapat memahaminya.',
+                ttsPrompt: 'Bacakan dengan tartil dan semangat doa sebelum belajar diawali basmalah: Bismillaahir rahmaanir rahiim. Radhiitu billaahi rabbaa, wa bil islaami diinaa, wa bi Muhammadin nabiyyaw wa rasuulaa. Rabbi zidnii ‘ilmaa, warzuqnii fahmaa.'
+            },
+            {
+                id: 'doa-dimudahkan-belajar',
+                title: 'Doa Dimudahkan Belajar',
+                category: 'Belajar & Ilmu',
+                arabic: 'رَبِّ اشْرَحْ لِيْ صَدْرِيْ وَيَسِّرْ لِيْ اَمْرِيْ وَاحْلُلْ عُقْدَةً مِنْ لِسَانِيْ يَفْقَهُوْا قَوْلِيْ',
+                latin: 'Bismillaahir rahmaanir rahiim. Rabbisy-rah lii shadrii, wa yassir lii amrii, wahlul ‘uqdatam mil lisaanii, yafqahuu qaulii.',
+                meaning: 'Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Ya Tuhanku, lapangkanlah dadaku, mudahkanlah untukku urusanku, dan lepaskanlah kekakuan dari lidahku, agar mereka mengerti perkataanku.',
+                ttsPrompt: 'Bacakan dengan tartil dan jelas doa dimudahkan belajar diawali basmalah: Bismillaahir rahmaanir rahiim. Rabbisy-rah lii shadrii, wa yassir lii amrii, wahlul ‘uqdatam mil lisaanii, yafqahuu qaulii.'
+            }
+        ];
+
+        // ==========================================
+        // 2. STATE APLIKASI & PROFIL ANAK
+        // ==========================================
+        let currentDoaIndex = 0;
+        let isTextHidden = false;
+
+        // Struktur profil anak: [{ id, name, age, memorizedIds: [], setoranHistory: {} }]
+        let childrenProfiles = JSON.parse(localStorage.getItem('hafalan_children_profiles') || 'null');
+        if (!childrenProfiles || !Array.isArray(childrenProfiles) || childrenProfiles.length === 0) {
+            // Migrasi data lama jika ada
+            const legacyName = localStorage.getItem('hafalan_child_name') || 'Ananda';
+            const legacyMemorized = JSON.parse(localStorage.getItem('hafalan_memorized') || '[]');
+            const legacySetoran = JSON.parse(localStorage.getItem('hafalan_setoran_history') || '{}');
+            childrenProfiles = [{
+                id: 'child-default',
+                name: legacyName,
+                age: 6,
+                memorizedIds: legacyMemorized,
+                setoranHistory: legacySetoran
+            }];
+            localStorage.setItem('hafalan_children_profiles', JSON.stringify(childrenProfiles));
+        }
+
+        let activeChildId = localStorage.getItem('hafalan_active_child_id') || childrenProfiles[0].id;
+        if (!childrenProfiles.some(c => c.id === activeChildId)) {
+            activeChildId = childrenProfiles[0].id;
+        }
+        
+        // Cache audio TTS agar tidak memanggil API berulang kali untuk doa yang sama
+        const ttsAudioCache = {};
+        let currentPlayingAudio = null;
+
+        // State Perekam Suara
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isRecording = false;
+        let recordingInterval = null;
+        let recordingSeconds = 0;
+        let currentRecordedBlob = null;
+        let currentRecordedUrl = null;
+
+        function getActiveChild() {
+            return childrenProfiles.find(c => c.id === activeChildId) || childrenProfiles[0];
+        }
+
+        function saveProfilesToStorage() {
+            try {
+                localStorage.setItem('hafalan_children_profiles', JSON.stringify(childrenProfiles));
+                localStorage.setItem('hafalan_active_child_id', activeChildId);
+            } catch (e) {
+                showToast('Memori browser penuh, data tersimpan untuk sesi ini.', 'info');
+            }
+        }
+
+        // ==========================================
+        // 3. INISIALISASI UI & MANAJEMEN PROFIL ANAK
+        // ==========================================
+        window.onload = () => {
+            lucide.createIcons();
+            renderChildSelector();
+            renderDoaList();
+            selectDoa(0);
+            updateProgressBadge();
+        };
+
+        function renderChildSelector() {
+            const selectEl = document.getElementById('child-select');
+            const deleteBtn = document.getElementById('btn-delete-child');
+            const activeChildLabel = document.getElementById('active-child-label');
+            selectEl.innerHTML = '';
+
+            childrenProfiles.forEach(child => {
+                const option = document.createElement('option');
+                option.value = child.id;
+                const ageText = child.age ? ` (${child.age} thn)` : '';
+                option.textContent = `${child.name}${ageText}`;
+                if (child.id === activeChildId) {
+                    option.selected = true;
+                }
+                selectEl.appendChild(option);
+            });
+
+            const activeChild = getActiveChild();
+            const ageLabel = activeChild.age ? ` (${activeChild.age} Tahun)` : '';
+            activeChildLabel.textContent = `${activeChild.name}${ageLabel}`;
+
+            // Tampilkan tombol hapus profil jika jumlah anak lebih dari 1
+            if (childrenProfiles.length > 1) {
+                deleteBtn.classList.remove('hidden');
+            } else {
+                deleteBtn.classList.add('hidden');
+            }
+        }
+
+        function toggleAddChildForm() {
+            const form = document.getElementById('add-child-form');
+            form.classList.toggle('hidden');
+            if (!form.classList.contains('hidden')) {
+                document.getElementById('new-child-name').focus();
+            }
+        }
+
+        function addNewChild() {
+            const nameInput = document.getElementById('new-child-name');
+            const ageInput = document.getElementById('new-child-age');
+            const name = nameInput.value.trim();
+            const age = ageInput.value ? parseInt(ageInput.value, 10) : null;
+
+            if (!name) {
+                showToast('Silakan masukkan nama anak terlebih dahulu.', 'error');
+                nameInput.focus();
+                return;
+            }
+
+            const newChild = {
+                id: 'child-' + Date.now(),
+                name: name,
+                age: age,
+                memorizedIds: [],
+                setoranHistory: {}
+            };
+
+            childrenProfiles.push(newChild);
+            activeChildId = newChild.id;
+            saveProfilesToStorage();
+
+            nameInput.value = '';
+            ageInput.value = '';
+            document.getElementById('add-child-form').classList.add('hidden');
+
+            renderChildSelector();
+            updateMemorizedButtonUI();
+            updateProgressBadge();
+            renderDoaList();
+            renderSetoranHistory();
+            showToast(`Profil "${name}" berhasil ditambahkan!`, 'success');
+        }
+
+        function switchActiveChild() {
+            const selectEl = document.getElementById('child-select');
+            activeChildId = selectEl.value;
+            saveProfilesToStorage();
+
+            renderChildSelector();
+            updateMemorizedButtonUI();
+            updateProgressBadge();
+            renderDoaList();
+            renderSetoranHistory();
+            const activeChild = getActiveChild();
+            showToast(`Beralih ke profil ${activeChild.name}`, 'info');
+        }
+
+        function deleteActiveChild() {
+            if (childrenProfiles.length <= 1) return;
+            const activeChild = getActiveChild();
+            childrenProfiles = childrenProfiles.filter(c => c.id !== activeChildId);
+            activeChildId = childrenProfiles[0].id;
+            saveProfilesToStorage();
+
+            renderChildSelector();
+            updateMemorizedButtonUI();
+            updateProgressBadge();
+            renderDoaList();
+            renderSetoranHistory();
+            showToast(`Profil "${activeChild.name}" telah dihapus.`, 'info');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColors = {
+                success: 'bg-emerald-700 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            toast.className = `${bgColors[type] || bgColors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function updateProgressBadge() {
+            const activeChild = getActiveChild();
+            document.getElementById('progress-badge').textContent = `${activeChild.memorizedIds.length} / ${DOA_DATA.length} Hafal`;
+        }
+
+        function renderDoaList() {
+            const listEl = document.getElementById('doa-list');
+            const activeChild = getActiveChild();
+            listEl.innerHTML = '';
+
+            DOA_DATA.forEach((doa, idx) => {
+                const isSelected = idx === currentDoaIndex;
+                const isMemorized = activeChild.memorizedIds.includes(doa.id);
+                const countSetoran = (activeChild.setoranHistory[doa.id] || []).length;
+
+                const btn = document.createElement('button');
+                btn.onclick = () => selectDoa(idx);
+                btn.className = `w-full text-left p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 ${
+                    isSelected 
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' 
+                    : 'bg-white hover:bg-emerald-50/80 text-slate-800 border-slate-200/80'
+                }`;
+
+                btn.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-md ${
+                                isSelected ? 'bg-emerald-500/60 text-white' : 'bg-slate-100 text-slate-500'
+                            }">${idx + 1}</span>
+                            <p class="font-semibold text-sm truncate">${doa.title}</p>
+                        </div>
+                        <div class="flex items-center gap-2 mt-1.5 text-xs ${isSelected ? 'text-emerald-100' : 'text-slate-400'}">
+                            <span>${doa.category}</span>
+                            ${countSetoran > 0 ? `<span>• ${countSetoran}x setor</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="shrink-0">
+                        ${isMemorized 
+                            ? `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full ${isSelected ? 'bg-white text-emerald-600' : 'bg-emerald-100 text-emerald-600'}" title="Sudah Hafal"><i data-lucide="check" class="w-4 h-4"></i></span>` 
+                            : `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full ${isSelected ? 'bg-emerald-700/50 text-emerald-200' : 'bg-slate-100 text-slate-400'}"><i data-lucide="chevron-right" class="w-4 h-4"></i></span>`
+                        }
+                    </div>
+                `;
+                listEl.appendChild(btn);
+            });
+            lucide.createIcons();
+        }
+
+        function selectDoa(index) {
+            // Hentikan audio yang sedang diputar jika berpindah doa
+            if (currentPlayingAudio) {
+                currentPlayingAudio.pause();
+                currentPlayingAudio = null;
+                resetTtsButtonUI();
+            }
+            if (isRecording) {
+                stopRecording();
+            }
+            discardPreview();
+
+            currentDoaIndex = index;
+            const doa = DOA_DATA[index];
+
+            document.getElementById('doa-category').textContent = doa.category;
+            document.getElementById('doa-title').textContent = doa.title;
+            document.getElementById('doa-arabic').textContent = doa.arabic;
+            document.getElementById('doa-latin').textContent = doa.latin;
+            document.getElementById('doa-meaning').textContent = `"${doa.meaning}"`;
+
+            updateMemorizedButtonUI();
+            renderDoaList();
+            renderSetoranHistory();
+        }
+
+        function toggleHideText() {
+            isTextHidden = !isTextHidden;
+            const contentArea = document.getElementById('doa-content-area');
+            const label = document.getElementById('hide-label');
+            const icon = document.getElementById('hide-icon');
+
+            if (isTextHidden) {
+                contentArea.classList.add('blur-md', 'select-none');
+                label.textContent = 'Tampilkan Teks';
+                icon.setAttribute('data-lucide', 'eye');
+            } else {
+                contentArea.classList.remove('blur-md', 'select-none');
+                label.textContent = 'Mode Uji Hafalan';
+                icon.setAttribute('data-lucide', 'eye-off');
+            }
+            lucide.createIcons();
+        }
+
+        function toggleMemorizedStatus() {
+            const doa = DOA_DATA[currentDoaIndex];
+            const activeChild = getActiveChild();
+            const idx = activeChild.memorizedIds.indexOf(doa.id);
+            if (idx === -1) {
+                activeChild.memorizedIds.push(doa.id);
+                showToast(`Alhamdulillah! ${activeChild.name} hafal "${doa.title}".`, 'success');
+            } else {
+                activeChild.memorizedIds.splice(idx, 1);
+                showToast(`Status hafalan "${doa.title}" dibatalkan.`, 'info');
+            }
+            saveProfilesToStorage();
+            updateMemorizedButtonUI();
+            updateProgressBadge();
+            renderDoaList();
+        }
+
+        function updateMemorizedButtonUI() {
+            const doa = DOA_DATA[currentDoaIndex];
+            const activeChild = getActiveChild();
+            const isMemorized = activeChild.memorizedIds.includes(doa.id);
+            const btn = document.getElementById('mark-memorized-btn');
+            const text = document.getElementById('memorized-btn-text');
+
+            if (isMemorized) {
+                btn.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-emerald-600 bg-emerald-50 text-emerald-700 font-semibold text-sm transition';
+                text.textContent = 'Sudah Hafal';
+            } else {
+                btn.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-medium text-sm transition';
+                text.textContent = 'Tandai Hafal';
+            }
+        }
+
+        // ==========================================
+        // 4. PEMUTAR SUARA DOA (GEMINI TTS API)
+        // ==========================================
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcm16, sampleRate) {
+            const numChannels = 1;
+            const byteRate = sampleRate * numChannels * 2;
+            const blockAlign = numChannels * 2;
+            const dataSize = pcm16.length * 2;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+
+            function writeString(view, offset, string) {
+                for (let i = 0; i < string.length; i++) {
+                    view.setUint8(offset + i, string.charCodeAt(i));
+                }
+            }
+
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeString(view, 8, 'WAVE');
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, byteRate, true);
+            view.setUint16(32, blockAlign, true);
+            view.setUint16(34, 16, true);
+            writeString(view, 36, 'data');
+            view.setUint32(40, dataSize, true);
+
+            let offset = 44;
+            for (let i = 0; i < pcm16.length; i++, offset += 2) {
+                view.setInt16(offset, pcm16[i], true);
+            }
+
+            return new Blob([view], { type: 'audio/wav' });
+        }
+
+        function resetTtsButtonUI() {
+            const btn = document.getElementById('play-tts-btn');
+            const text = document.getElementById('tts-btn-text');
+            const icon = document.getElementById('tts-icon');
+            btn.disabled = false;
+            btn.classList.remove('opacity-75');
+            text.textContent = 'Dengarkan Suara Doa';
+            icon.setAttribute('data-lucide', 'volume-2');
+            lucide.createIcons();
+        }
+
+        async function fetchWithRetry(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) return response;
+                    if (response.status === 429 || response.status >= 500) {
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    return response;
+                } catch (err) {
+                    if (i === maxRetries - 1) throw err;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function playDoaAudio() {
+            const doa = DOA_DATA[currentDoaIndex];
+            const btn = document.getElementById('play-tts-btn');
+            const text = document.getElementById('tts-btn-text');
+            const icon = document.getElementById('tts-icon');
+
+            // Jika sedang memutar, hentikan
+            if (currentPlayingAudio && !currentPlayingAudio.paused) {
+                currentPlayingAudio.pause();
+                currentPlayingAudio.currentTime = 0;
+                resetTtsButtonUI();
+                return;
+            }
+
+            // Cek cache audio
+            if (ttsAudioCache[doa.id]) {
+                playAudioUrl(ttsAudioCache[doa.id]);
+                return;
+            }
+
+            // Panggil Gemini TTS API
+            btn.disabled = true;
+            btn.classList.add('opacity-75');
+            text.textContent = 'Memuat Suara...';
+            icon.setAttribute('data-lucide', 'loader-2');
+            lucide.createIcons();
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+                
+                const payload = {
+                    contents: [{
+                        parts: [{ text: doa.ttsPrompt }]
+                    }],
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: {
+                            voiceConfig: {
+                                prebuiltVoiceConfig: { voiceName: "Charon" }
+                            }
+                        }
+                    },
+                    model: "gemini-2.5-flash-preview-tts"
+                };
+
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType;
+
+                if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                    const rateMatch = mimeType.match(/rate=(\d+)/);
+                    const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+                    const pcmData = base64ToArrayBuffer(audioData);
+                    const pcm16 = new Int16Array(pcmData);
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+                    
+                    ttsAudioCache[doa.id] = audioUrl;
+                    playAudioUrl(audioUrl);
+                } else {
+                    throw new Error('Format audio tidak valid dari API');
+                }
+            } catch (error) {
+                // Fallback ke Web Speech API bawaan browser jika offline / API gagal
+                fallbackBrowserTTS(doa.latin);
+            }
+        }
+
+        function playAudioUrl(url) {
+            const btn = document.getElementById('play-tts-btn');
+            const text = document.getElementById('tts-btn-text');
+            const icon = document.getElementById('tts-icon');
+
+            btn.disabled = false;
+            btn.classList.remove('opacity-75');
+            text.textContent = 'Hentikan Suara';
+            icon.setAttribute('data-lucide', 'square');
+            lucide.createIcons();
+
+            currentPlayingAudio = new Audio(url);
+            currentPlayingAudio.onended = () => {
+                resetTtsButtonUI();
+            };
+            currentPlayingAudio.play();
+        }
+
+        function fallbackBrowserTTS(latinText) {
+            resetTtsButtonUI();
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(latinText);
+                utterance.lang = 'id-ID';
+                utterance.rate = 0.85;
+                window.speechSynthesis.speak(utterance);
+                showToast('Memutar suara panduan...', 'info');
+            } else {
+                showToast('Gagal memuat suara panduan doa.', 'error');
+            }
+        }
+
+        // ==========================================
+        // 5. PEREKAM SUARA & SETOR HAFALAN
+        // ==========================================
+        async function toggleRecording() {
+            if (!isRecording) {
+                await startRecording();
+            } else {
+                stopRecording();
+            }
+        }
+
+        async function startRecording() {
+            try {
+                // Hentikan audio doa jika sedang diputar
+                if (currentPlayingAudio && !currentPlayingAudio.paused) {
+                    currentPlayingAudio.pause();
+                    resetTtsButtonUI();
+                }
+
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        audioChunks.push(event.data);
+                    }
+                };
+
+                mediaRecorder.onstop = () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    currentRecordedBlob = audioBlob;
+                    if (currentRecordedUrl) URL.revokeObjectURL(currentRecordedUrl);
+                    currentRecordedUrl = URL.createObjectURL(audioBlob);
+
+                    const previewAudio = document.getElementById('preview-audio');
+                    previewAudio.src = currentRecordedUrl;
+                    document.getElementById('preview-recording-box').classList.remove('hidden');
+
+                    // Matikan track mikrofon
+                    stream.getTracks().forEach(track => track.stop());
+                };
+
+                mediaRecorder.start();
+                isRecording = true;
+
+                // Update UI Merekam
+                const recBtn = document.getElementById('record-btn');
+                const recIcon = document.getElementById('record-icon');
+                const statusText = document.getElementById('record-status-text');
+                const timerEl = document.getElementById('recording-timer');
+
+                recBtn.classList.add('recording-pulse', 'bg-rose-600');
+                recIcon.setAttribute('data-lucide', 'square');
+                statusText.textContent = 'Sedang merekam... Ketuk lagi untuk berhenti';
+                statusText.classList.add('text-rose-600', 'font-semibold');
+                
+                recordingSeconds = 0;
+                timerEl.textContent = '00:00';
+                timerEl.classList.remove('hidden');
+
+                recordingInterval = setInterval(() => {
+                    recordingSeconds++;
+                    const mins = String(Math.floor(recordingSeconds / 60)).padStart(2, '0');
+                    const secs = String(recordingSeconds % 60).padStart(2, '0');
+                    timerEl.textContent = `${mins}:${secs}`;
+                }, 1000);
+
+                lucide.createIcons();
+            } catch (err) {
+                showToast('Izin mikrofon ditolak atau perangkat tidak mendukung perekaman.', 'error');
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+            isRecording = false;
+            clearInterval(recordingInterval);
+
+            const recBtn = document.getElementById('record-btn');
+            const recIcon = document.getElementById('record-icon');
+            const statusText = document.getElementById('record-status-text');
+            const timerEl = document.getElementById('recording-timer');
+
+            recBtn.classList.remove('recording-pulse', 'bg-rose-600');
+            recIcon.setAttribute('data-lucide', 'mic');
+            statusText.textContent = 'Rekaman selesai! Dengarkan atau setor di bawah';
+            statusText.classList.remove('text-rose-600', 'font-semibold');
+            timerEl.classList.add('hidden');
+            lucide.createIcons();
+        }
+
+        function discardPreview() {
+            currentRecordedBlob = null;
+            if (currentRecordedUrl) {
+                URL.revokeObjectURL(currentRecordedUrl);
+                currentRecordedUrl = null;
+            }
+            document.getElementById('preview-recording-box').classList.add('hidden');
+            document.getElementById('student-note').value = '';
+            document.getElementById('record-status-text').textContent = 'Ketuk tombol merah untuk mulai merekam';
+        }
+
+        function blobToBase64(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        async function submitSetoran() {
+            if (!currentRecordedBlob) return;
+
+            const doa = DOA_DATA[currentDoaIndex];
+            const activeChild = getActiveChild();
+            const noteInput = document.getElementById('student-note').value.trim();
+            const ageInfo = activeChild.age ? ` (${activeChild.age} thn)` : '';
+            const now = new Date();
+            const timestamp = now.toLocaleDateString('id-ID', {
+                day: 'numeric', month: 'short', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+
+            try {
+                const base64Audio = await blobToBase64(currentRecordedBlob);
+                
+                if (!activeChild.setoranHistory[doa.id]) {
+                    activeChild.setoranHistory[doa.id] = [];
+                }
+
+                const labelSetoran = noteInput 
+                    ? `${activeChild.name}${ageInfo} — ${noteInput}` 
+                    : `Setoran: ${activeChild.name}${ageInfo}`;
+
+                activeChild.setoranHistory[doa.id].unshift({
+                    id: Date.now().toString(),
+                    childName: activeChild.name,
+                    note: labelSetoran,
+                    timestamp: timestamp,
+                    audioData: base64Audio
+                });
+
+                // Otomatis tandai hafal jika belum
+                if (!activeChild.memorizedIds.includes(doa.id)) {
+                    activeChild.memorizedIds.push(doa.id);
+                    updateMemorizedButtonUI();
+                    updateProgressBadge();
+                }
+
+                saveProfilesToStorage();
+
+                discardPreview();
+                renderDoaList();
+                renderSetoranHistory();
+                showToast(`Setoran hafalan ${activeChild.name} berhasil disimpan!`, 'success');
+            } catch (err) {
+                showToast('Gagal menyimpan rekaman setoran.', 'error');
+            }
+        }
+
+        function deleteSetoran(setoranId) {
+            const doa = DOA_DATA[currentDoaIndex];
+            const activeChild = getActiveChild();
+            if (!activeChild.setoranHistory[doa.id]) return;
+
+            activeChild.setoranHistory[doa.id] = activeChild.setoranHistory[doa.id].filter(item => item.id !== setoranId);
+            saveProfilesToStorage();
+            renderDoaList();
+            renderSetoranHistory();
+            showToast('Riwayat setoran dihapus.', 'info');
+        }
+
+        function renderSetoranHistory() {
+            const doa = DOA_DATA[currentDoaIndex];
+            const activeChild = getActiveChild();
+            const list = activeChild.setoranHistory[doa.id] || [];
+            const container = document.getElementById('setoran-list');
+            const countBadge = document.getElementById('setoran-count');
+
+            countBadge.textContent = list.length;
+            container.innerHTML = '';
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-6 bg-slate-50/70 rounded-xl border border-slate-100">
+                        <p class="text-xs text-slate-400">Belum ada rekaman setoran untuk doa ini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.forEach((item) => {
+                const card = document.createElement('div');
+                card.className = 'p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-100 flex flex-col gap-2';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-800">${escapeHtml(item.note)}</p>
+                            <p class="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+                                <i data-lucide="clock" class="w-3 h-3"></i> ${item.timestamp}
+                            </p>
+                        </div>
+                        <button onclick="deleteSetoran('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="Hapus Setoran">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <audio controls src="${item.audioData}" class="w-full h-9 rounded-lg"></audio>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
